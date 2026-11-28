@@ -22,8 +22,10 @@ class UserProductPaginatedModel {
             ? []
             : List<ProductModel>.from(
                 json["data"]!.map((x) => ProductModel.fromJson(x))),
-        offset: int.parse(json["offset"]),
-        limit: int.parse(json["limit"]),
-        totalSize: json["total"],
+        offset: int.tryParse(json["offset"]?.toString() ?? "0") ?? 0,
+        limit: int.tryParse(json["limit"]?.toString() ?? "20") ?? 20,
+        totalSize: json["total"] is int
+            ? json["total"]
+            : int.tryParse(json["total"]?.toString() ?? "0") ?? 0,
       );
 }

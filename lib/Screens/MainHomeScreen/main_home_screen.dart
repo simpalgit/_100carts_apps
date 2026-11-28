@@ -108,12 +108,12 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
                         onTap: (index) async {
                           bool isUserLogin =
                               await LocalPreferences().getLoginBool() ?? false;
-                          if ((index == 2 || index == 3) &&
+                          if ((index == 3 || index == 4) &&
                               isUserLogin == false) {
                             Get.toNamed(RouteName.signInScreen, arguments: {
                               "fromMainBottom": false,
                               "from":
-                                  index == 3 ? "BottomProfile" : "BottomOrder"
+                                  index == 4 ? "BottomProfile" : "WalletScreen"
                             });
                           } else {
                             _controller.onChangeIndex(index);

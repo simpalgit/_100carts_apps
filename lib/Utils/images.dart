@@ -4,6 +4,7 @@ class Images {
   static const noDataFound = "assets/images/no_data_found.gif";
   static const loaderImage = "assets/images/loader_image.gif";
   static const noProductImage = "assets/images/app_logo.png";
+  static const mensBottomwearHero = "assets/images/mens_bottomwear_hero.jpg";
   static const deliveryImage = "assets/images/delivery_image.png";
   static const aadhaarCardFront = "assets/images/aadhaarcardfront.jpg";
   static const aadhaarCardBack = "assets/images/aadhaarcardback.jpg";
@@ -21,9 +22,6 @@ class Images {
 
   static const bycamera = 'assets/svg_images/bycamera.svg';
   static const bygallery = 'assets/svg_images/bygallery.svg';
-  static const notificationImage = "assets/svg_images/notification.svg";
-  static const storageImage = "assets/svg_images/gallery.svg";
-  static const cameraImage = "assets/svg_images/camera.svg";
   static const locationImage = "assets/svg_images/location.svg";
   static const cartImage = "assets/svg_images/cart_image.svg";
   static const wishlistImage = "assets/svg_images/wishlist_image.svg";

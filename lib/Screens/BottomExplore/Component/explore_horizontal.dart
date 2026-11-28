@@ -74,8 +74,6 @@ class ExploreHorizontalCategory extends StatelessWidget {
                                   child: Text(
                                     controller.categoryList[index].name!,
                                     textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.mukta(
                                       fontWeight: FontWeight.bold,
                                       color: controller.selectedIndex.value ==

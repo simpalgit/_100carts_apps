@@ -332,6 +332,42 @@ class _SignUpPartnerState extends State<SignUpPartner> {
                                   errorColor: Colors.red,
                                 )),
                           const SizedBox(
+                            height: 15,
+                          ),
+                          Obx(
+                            () => LoginTextField(
+                              isPartner: true,
+                              pref: const Icon(
+                                CupertinoIcons.lock,
+                                color: primaryPartnerColor,
+                              ),
+                              obsText: controller.showHideConfPass.value,
+                              suf: InkWell(
+                                  onTap: () {
+                                    controller.changeShowhideConfPass();
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 10.0),
+                                    child: Icon(
+                                      controller.showHideConfPass.value
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                      color: whiteColor,
+                                    ),
+                                  )),
+                              controllerValue: controller.ctlConfPassword.value,
+                              hintText: 'Confirm Password',
+                              inputType: TextInputType.visiblePassword,
+                              validate: (val) {
+                                if (val!.isEmpty) {
+                                  return "Cant be Empty.";
+                                } else {
+                                  return null;
+                                }
+                              },
+                            ),
+                          ),
+                          const SizedBox(
                             height: 20,
                           ),
                           SizedBox(

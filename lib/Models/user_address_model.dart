@@ -29,17 +29,24 @@ class UserAddressModel {
     this.selected,
   });
 
+  static int? _toInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString());
+  }
+
   factory UserAddressModel.fromJson(Map<String, dynamic> json) =>
       UserAddressModel(
-        id: json["id"],
-        userId: json["user_id"],
-        firstName: json["first_name"],
-        lastName: json["last_name"],
-        email: json["email"],
-        mobile: json["mobile"],
-        address: json["address"],
-        locality: json["locality"],
-        postcode: json["postcode"],
+        id: _toInt(json["id"]),
+        userId: _toInt(json["user_id"]),
+        firstName: json["first_name"]?.toString(),
+        lastName: json["last_name"]?.toString(),
+        email: json["email"]?.toString(),
+        mobile: _toInt(json["mobile"]),
+        address: json["address"]?.toString(),
+        locality: json["locality"]?.toString(),
+        postcode: _toInt(json["postcode"]),
         cityId: json["city_id"],
         selected: false,
       );

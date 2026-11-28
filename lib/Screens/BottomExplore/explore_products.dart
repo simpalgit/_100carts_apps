@@ -123,10 +123,20 @@ class _ExploreScreenState extends State<ExploreScreen>
                                   if (subCat.children != null &&
                                       subCat.children!.isNotEmpty) {
                                     Get.toNamed(RouteName.subSubCategoryScreen,
-                                        arguments: {'cateogory': subCat});
+                                        arguments: {
+                                          'cateogory': subCat,
+                                          'parentCategoryName':
+                                              exploreController
+                                                  .selectedCat.name,
+                                        });
                                   } else {
                                     Get.toNamed(RouteName.categoryProducts,
-                                        arguments: {'category': subCat});
+                                        arguments: {
+                                          'category': subCat,
+                                          'parentCategoryName':
+                                              exploreController
+                                                  .selectedCat.name,
+                                        });
                                   }
                                 },
                                 child: Container(
@@ -176,242 +186,277 @@ class _ExploreScreenState extends State<ExploreScreen>
                               passedData: "No Product Found ..",
                             )
                           : Expanded(
-                          child: SingleChildScrollView(
-                            physics: const BouncingScrollPhysics(),
-                            controller: exploreController.scrollController,
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 5, horizontal: 5),
-                            child: PaginatedListView(
-                              scrollController:
-                                  exploreController.scrollController,
-                              enabledPagination: true,
-                              offset: exploreController
-                                  .paginatedModel.value?.offset,
-                              onPaginate: (int? offset) async {
-                                await exploreController.getProductList(
-                                    offset!,
-                                    "viewmore",
-                                    exploreController.selectedCat.id
-                                        .toString());
-                              },
-                              reverse: false,
-                              totalSize: exploreController
-                                  .paginatedModel.value?.totalSize,
-                              itemView: GridView.builder(
-                                physics: const NeverScrollableScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  mainAxisExtent: 265,
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10.0,
-                                ),
+                              child: SingleChildScrollView(
+                                physics: const BouncingScrollPhysics(),
+                                controller: exploreController.scrollController,
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 5, vertical: 5),
-                                itemCount: exploreController.productList.length,
-                                shrinkWrap: true,
-                                itemBuilder: (context, index) {
-                                  var data =
-                                      exploreController.productList[index];
-                                  return InkWell(
-                                    onTap: () => Get.toNamed(
-                                        RouteName.productDetail,
-                                        arguments: {"product": data}),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Stack(
+                                    vertical: 5, horizontal: 5),
+                                child: PaginatedListView(
+                                  scrollController:
+                                      exploreController.scrollController,
+                                  enabledPagination: true,
+                                  offset: exploreController
+                                      .paginatedModel.value?.offset,
+                                  onPaginate: (int? offset) async {
+                                    await exploreController.getProductList(
+                                        offset!,
+                                        "viewmore",
+                                        exploreController.selectedCat.id
+                                            .toString());
+                                  },
+                                  reverse: false,
+                                  totalSize: exploreController
+                                      .paginatedModel.value?.totalSize,
+                                  itemView: GridView.builder(
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                      mainAxisExtent: 265,
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 10,
+                                      mainAxisSpacing: 10.0,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 5, vertical: 5),
+                                    itemCount:
+                                        exploreController.productList.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (context, index) {
+                                      var data =
+                                          exploreController.productList[index];
+                                      return InkWell(
+                                        onTap: () => Get.toNamed(
+                                            RouteName.productDetail,
+                                            arguments: {"product": data}),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Align(
-                                              alignment: Alignment.center,
-                                              child: CustomImage(
-                                                image: data.latestImage == null
-                                                    ? ""
-                                                    : data.latestImage!.image!,
-                                                imgHeight: 120,
-                                                imgWidth: double.infinity,
-                                              ),
-                                            ),
-                                            Positioned(
-                                              bottom: 10,
-                                              right: 0,
-                                              child: data.status == "Active"
-                                                  ? Align(
-                                                      alignment:
-                                                          Alignment.centerRight,
-                                                      child: Container(
-                                                        margin: const EdgeInsets
-                                                            .only(right: 10),
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                vertical: 4,
-                                                                horizontal: 8),
-                                                        decoration: BoxDecoration(
-                                                            border: Border.all(
-                                                                color: const Color
-                                                                    .fromARGB(255, 16,
-                                                                    125, 20)),
-                                                            color: const Color
-                                                                .fromARGB(255,
-                                                                173, 246, 176),
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        5)),
-                                                        child: Text(
-                                                          "In Stock",
-                                                          style: GoogleFonts.mukta(
-                                                              color: const Color
-                                                                  .fromARGB(255,
-                                                                  16, 125, 20),
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              fontSize: 12),
-                                                        ),
-                                                      ),
-                                                    )
-                                                  : Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          vertical: 4,
-                                                          horizontal: 8),
-                                                      decoration: BoxDecoration(
-                                                          border: Border.all(
-                                                              color: const Color
-                                                                  .fromARGB(255,
-                                                                  234, 11, 11)),
-                                                          color: const Color
-                                                              .fromARGB(255,
-                                                              255, 175, 175),
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(5)),
-                                                      child: Text(
-                                                        "Out of Stock",
-                                                        style: GoogleFonts.mukta(
-                                                            color: const Color
-                                                                .fromARGB(255,
-                                                                234, 11, 11),
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            fontSize: 12),
-                                                      ),
-                                                    ),
-                                            ),
-                                            Positioned(
-                                              top: 10,
-                                              right: 15,
-                                              child: WishListWidget(
-                                                from: "home",
-                                                homeProductModel: data,
-                                                product: null,
-                                                controller: _controller,
-                                              ),
-                                            ),
-                                            Positioned(
-                                              left: 10,
-                                              child: DiscountTag(
-                                                discount:
-                                                    data.activePrice!.discount,
-                                                discountType: "percent",
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              left: 10.0, right: 10.0, top: 10),
-                                          child: Text(
-                                            data.title!,
-                                            textAlign: TextAlign.start,
-                                            style: GoogleFonts.mukta(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12),
-                                            maxLines: 2,
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          height: 8,
-                                        ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(left: 10.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Expanded(
-                                                child: MrpWidget(
-                                                  cost: data.activePrice!.mrp!,
-                                                  offerCost:
-                                                      data.activePrice!.price!,
-                                                  offerSize: 11,
-                                                  costSize: 10,
+                                            Stack(
+                                              children: [
+                                                Align(
+                                                  alignment: Alignment.center,
+                                                  child: CustomImage(
+                                                    image:
+                                                        data.latestImage == null
+                                                            ? ""
+                                                            : data.latestImage!
+                                                                .image!,
+                                                    imgHeight: 120,
+                                                    imgWidth: double.infinity,
+                                                  ),
                                                 ),
+                                                Positioned(
+                                                  bottom: 10,
+                                                  right: 0,
+                                                  child: data.status == "Active"
+                                                      ? Align(
+                                                          alignment: Alignment
+                                                              .centerRight,
+                                                          child: Container(
+                                                            margin:
+                                                                const EdgeInsets
+                                                                    .only(
+                                                                    right: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    vertical: 4,
+                                                                    horizontal:
+                                                                        8),
+                                                            decoration: BoxDecoration(
+                                                                border: Border.all(
+                                                                    color: const Color
+                                                                        .fromARGB(
+                                                                        255,
+                                                                        16,
+                                                                        125,
+                                                                        20)),
+                                                                color: const Color
+                                                                    .fromARGB(
+                                                                    255,
+                                                                    173,
+                                                                    246,
+                                                                    176),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            5)),
+                                                            child: Text(
+                                                              "In Stock",
+                                                              style: GoogleFonts.mukta(
+                                                                  color: const Color
+                                                                      .fromARGB(
+                                                                      255,
+                                                                      16,
+                                                                      125,
+                                                                      20),
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                  fontSize: 12),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  vertical: 4,
+                                                                  horizontal:
+                                                                      8),
+                                                          decoration: BoxDecoration(
+                                                              border: Border.all(
+                                                                  color: const Color
+                                                                      .fromARGB(
+                                                                      255,
+                                                                      234,
+                                                                      11,
+                                                                      11)),
+                                                              color: const Color
+                                                                  .fromARGB(
+                                                                  255,
+                                                                  255,
+                                                                  175,
+                                                                  175),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          5)),
+                                                          child: Text(
+                                                            "Out of Stock",
+                                                            style: GoogleFonts.mukta(
+                                                                color: const Color
+                                                                    .fromARGB(
+                                                                    255,
+                                                                    234,
+                                                                    11,
+                                                                    11),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize: 12),
+                                                          ),
+                                                        ),
+                                                ),
+                                                Positioned(
+                                                  top: 10,
+                                                  right: 15,
+                                                  child: WishListWidget(
+                                                    from: "home",
+                                                    homeProductModel: data,
+                                                    product: null,
+                                                    controller: _controller,
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                  left: 10,
+                                                  child: DiscountTag(
+                                                    discount: data
+                                                        .activePrice!.discount,
+                                                    discountType: "percent",
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  left: 10.0,
+                                                  right: 10.0,
+                                                  top: 10),
+                                              child: Text(
+                                                data.title!,
+                                                textAlign: TextAlign.start,
+                                                style: GoogleFonts.mukta(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 12),
+                                                maxLines: 2,
                                               ),
-                                              Container(
-                                                padding: const EdgeInsets.only(
-                                                    right: 10),
-                                                alignment:
-                                                    Alignment.centerRight,
-                                                child: InkWell(
-                                                  onTap: () async {
-                                                    var isLogin =
-                                                        await CommonFunctions()
-                                                            .loginInfo();
+                                            ),
+                                            const SizedBox(
+                                              height: 8,
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  left: 10.0),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Expanded(
+                                                    child: MrpWidget(
+                                                      cost: data
+                                                          .activePrice!.mrp!,
+                                                      offerCost: data
+                                                          .activePrice!.price!,
+                                                      offerSize: 11,
+                                                      costSize: 10,
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            right: 10),
+                                                    alignment:
+                                                        Alignment.centerRight,
+                                                    child: InkWell(
+                                                      onTap: () async {
+                                                        var isLogin =
+                                                            await CommonFunctions()
+                                                                .loginInfo();
 
-                                                    if (isLogin) {
-                                                      cartController
-                                                          .addCartData(
+                                                        if (isLogin) {
+                                                          cartController.addCartData(
                                                               data.productId
                                                                   .toString(),
                                                               data.id
                                                                   .toString());
-                                                    } else {
-                                                      Get.toNamed(
-                                                          RouteName
-                                                              .signInScreen,
-                                                          arguments: {
-                                                            "fromMainBottom":
-                                                                false,
-                                                            "from": "Explore"
-                                                          });
-                                                    }
-                                                  },
-                                                  child: Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: 5,
-                                                        vertical: 5),
-                                                    decoration: BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(5),
-                                                        color: Colors.blue),
-                                                    child: const Icon(
-                                                      Icons.shopping_cart,
-                                                      color: whiteColor,
-                                                      size: 20,
+                                                        } else {
+                                                          Get.toNamed(
+                                                              RouteName
+                                                                  .signInScreen,
+                                                              arguments: {
+                                                                "fromMainBottom":
+                                                                    false,
+                                                                "from":
+                                                                    "Explore"
+                                                              });
+                                                        }
+                                                      },
+                                                      child: Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 5,
+                                                                vertical: 5),
+                                                        decoration: BoxDecoration(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        5),
+                                                            color: Colors.blue),
+                                                        child: const Icon(
+                                                          Icons.shopping_cart,
+                                                          color: whiteColor,
+                                                          size: 20,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
+                                                ],
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                  );
-                                },
+                                      );
+                                    },
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
             ],
           )),
     );

@@ -1,12 +1,11 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:carts_app/Models/product_detail_model.dart';
+import 'package:carts_app/Screens/Common/in_app_browser_screen.dart';
 import 'package:carts_app/Utils/app_network_api_services.dart';
 import 'package:carts_app/Utils/remote_urls.dart';
-import 'package:carts_app/Widgets/in_app_web_view_screen.dart';
 
 class PriceComparisonController extends GetxController {
   final isLoading = false.obs;
@@ -155,7 +154,9 @@ class PriceComparisonController extends GetxController {
                             ? 0.90
                             : (storeName.toLowerCase() == 'myntra'
                                 ? 0.93
-                                : 0.88))));
+                                : (storeName.toLowerCase() == 'shopsy'
+                                    ? 0.88
+                                    : 0.90)))));
             livePrice = basePrice > 0
                 ? (basePrice * mult).roundToDouble()
                 : 0.0;
@@ -473,16 +474,59 @@ class PriceComparisonController extends GetxController {
     return null;
   }
 
-  Future<void> launchStoreUrl(String storeName, String url) async {
-    Get.snackbar(
-      'Opening $storeName',
-      'Generating tracked affiliate link...',
-      backgroundColor: Colors.blue,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 1),
-    );
+  String _buildFallbackAffiliateUrl(String storeName, String url) {
+    final String market = storeName.trim().toLowerCase();
+    final String clickId =
+        'click_${DateTime.now().millisecondsSinceEpoch}';
 
-    String targetUrl = url;
+    if (market == 'amazon') {
+      final Uri parsed = Uri.parse(url);
+      final Map<String, String> params =
+          Map<String, String>.from(parsed.queryParameters);
+      params['tag'] = params['tag'] ?? '100carts0d-21';
+      params['ascsubtag'] = params['ascsubtag'] ?? clickId;
+      return parsed.replace(queryParameters: params).toString();
+    } else if (market == 'flipkart') {
+      if (url.contains('linksredirect.com') || url.contains('affid=')) {
+        return url;
+      }
+      return 'https://linksredirect.com/?pub_id=251124&url=${Uri.encodeComponent(url)}&subid1=$clickId';
+    } else if (market == 'myntra') {
+      if (url.contains('vcommission.com')) {
+        return url;
+      }
+      return 'https://track.vcommission.com/click?pub_id=132102&campaign_id=10882&url=${Uri.encodeComponent(url)}&p1=$clickId';
+    } else if (market == 'ajio') {
+      if (url.contains('vcommission.com')) {
+        return url;
+      }
+      return 'https://track.vcommission.com/click?pub_id=132102&campaign_id=10364&url=${Uri.encodeComponent(url)}&p1=$clickId';
+    } else if (market == 'meesho') {
+      if (url.contains('vcommission.com')) {
+        return url;
+      }
+      return 'https://track.vcommission.com/click?pub_id=132102&url=${Uri.encodeComponent(url)}&p1=$clickId';
+    } else if (market == 'shopsy') {
+      if (url.contains('linksredirect.com') || url.contains('affid=')) {
+        return url;
+      }
+      return 'https://linksredirect.com/?pub_id=251124&url=${Uri.encodeComponent(url)}&subid1=$clickId';
+    }
+    return url;
+  }
+
+  void _openInApp(String storeName, String url) {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      Get.snackbar('Error', 'Could not open $storeName.');
+      return;
+    }
+    Get.to(() => InAppBrowserScreen(url: uri.toString(), title: storeName));
+  }
+
+  Future<void> launchStoreUrl(String storeName, String url) async {
+    final String fallbackAffiliateUrl =
+        _buildFallbackAffiliateUrl(storeName, url);
 
     try {
       final response = await NetworkAPIService().getPostApiResponse(
@@ -495,28 +539,27 @@ class PriceComparisonController extends GetxController {
 
       if (response is http.Response) {
         final Map<String, dynamic> data = jsonDecode(response.body);
-        if (data['response'] == true &&
-            data['data'] != null &&
-            data['data']['affiliate_url'] != null) {
-          targetUrl = data['data']['affiliate_url'];
+        if (data['response'] == true) {
+          final String serverAffiliateUrl =
+              (data['data']?['affiliate_url'] ?? '').toString().trim();
+          final String targetUrl = (serverAffiliateUrl.isNotEmpty &&
+                  serverAffiliateUrl != url)
+              ? serverAffiliateUrl
+              : fallbackAffiliateUrl;
+          _openInApp(storeName, targetUrl);
+        } else {
+          final message = data['msg']?.toString() ?? '';
+          if (message.isNotEmpty && fallbackAffiliateUrl.trim().isEmpty) {
+            Get.snackbar('Error', message);
+            return;
+          }
+          _openInApp(storeName, fallbackAffiliateUrl);
         }
+      } else {
+        _openInApp(storeName, fallbackAffiliateUrl);
       }
     } catch (e) {
-      debugPrint('Affiliate generation fallback: $e');
-    }
-
-    Get.snackbar(
-      'Redirecting',
-      'Opening partner store...',
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 1),
-    );
-
-    if (targetUrl.trim().isNotEmpty) {
-      Get.to(() => InAppWebViewScreen(url: targetUrl, title: storeName));
-    } else {
-      Get.snackbar('Error', 'Could not open $storeName link.');
+      _openInApp(storeName, fallbackAffiliateUrl);
     }
   }
 }

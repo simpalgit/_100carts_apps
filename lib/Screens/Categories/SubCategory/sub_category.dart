@@ -11,6 +11,15 @@ import 'package:carts_app/Widgets/no_data_found.dart';
 
 import 'sub_category_controller.dart';
 
+const List<List<Color>> _subGlowGradients = [
+  [Color(0xFF7500E8), Color(0xFF00E5FF), Color(0xFF075BEA)], // Purple-Cyan-Blue
+  [Color(0xFF00E676), Color(0xFFFFD600), Color(0xFFFF9100)], // Green-Yellow-Orange
+  [Color(0xFF00B0FF), Color(0xFF2979FF), Color(0xFFD500F9)], // Cyan-Blue-Purple
+  [Color(0xFF00E676), Color(0xFFAEEA00), Color(0xFFFF4081)], // Green-Lime-Pink
+  [Color(0xFF00E676), Color(0xFF00E5FF), Color(0xFF2979FF)], // Green-Cyan-Blue
+  [Color(0xFF7500E8), Color(0xFFFF4081), Color(0xFFFF9100)], // Purple-Pink-Orange
+];
+
 class SubCategoryScreen extends StatefulWidget {
   const SubCategoryScreen({super.key});
 
@@ -21,15 +30,20 @@ class SubCategoryScreen extends StatefulWidget {
 class _SubCategoryScreenState extends State<SubCategoryScreen> {
   final controller = Get.put(SubCategoryController());
   CategoryModel categoryModel = CategoryModel();
+  String rootCategoryName = "";
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       var data = Get.arguments;
       categoryModel = data['cateogory'] as CategoryModel;
+      rootCategoryName =
+          data['parentCategoryName'] as String? ?? categoryModel.name ?? "";
       controller.getInit(categoryModel);
       if (categoryModel.children == null || categoryModel.children!.isEmpty) {
-        Get.offNamed(RouteName.categoryProducts,
-            arguments: {'category': categoryModel});
+        Get.offNamed(RouteName.categoryProducts, arguments: {
+          'category': categoryModel,
+          'parentCategoryName': rootCategoryName,
+        });
       }
     });
 
@@ -64,10 +78,16 @@ class _SubCategoryScreenState extends State<SubCategoryScreen> {
                               if (cateogory.children != null &&
                                   cateogory.children!.isNotEmpty) {
                                 Get.toNamed(RouteName.subSubCategoryScreen,
-                                    arguments: {'cateogory': cateogory});
+                                    arguments: {
+                                      'cateogory': cateogory,
+                                      'parentCategoryName': rootCategoryName,
+                                    });
                               } else {
                                 Get.toNamed(RouteName.categoryProducts,
-                                    arguments: {'category': cateogory});
+                                    arguments: {
+                                      'category': cateogory,
+                                      'parentCategoryName': rootCategoryName,
+                                    });
                               }
                             },
                             child: Container(
@@ -78,13 +98,37 @@ class _SubCategoryScreenState extends State<SubCategoryScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: CustomImage(
-                                      image: cateogory.image ?? "",
-                                      imgHeight: 80,
-                                      imgWidth: 80,
-                                      boxFit: BoxFit.fill,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      gradient: LinearGradient(
+                                        colors: _subGlowGradients[index % _subGlowGradients.length],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: _subGlowGradients[index % _subGlowGradients.length][0].withValues(alpha: 0.28),
+                                          blurRadius: 7,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.all(1.8),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(13.2),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(13.2),
+                                        child: CustomImage(
+                                          image: cateogory.image ?? "",
+                                          imgHeight: 78,
+                                          imgWidth: 78,
+                                          boxFit: BoxFit.contain,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(
@@ -118,16 +162,21 @@ class SubSubCategoryScreen extends StatefulWidget {
 class _SubSubCategoryScreenState extends State<SubSubCategoryScreen> {
   final controller = Get.put(SubSubCategoryController());
   CategoryModel categoryModel = CategoryModel();
+  String rootCategoryName = "";
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       var data = Get.arguments;
       categoryModel = data['cateogory'] as CategoryModel;
+      rootCategoryName =
+          data['parentCategoryName'] as String? ?? categoryModel.name ?? "";
       controller.getInit(categoryModel);
       if (categoryModel.children == null || categoryModel.children!.isEmpty) {
-        Get.offNamed(RouteName.categoryProducts,
-            arguments: {'category': categoryModel});
+        Get.offNamed(RouteName.categoryProducts, arguments: {
+          'category': categoryModel,
+          'parentCategoryName': rootCategoryName,
+        });
       }
     });
 
@@ -159,7 +208,10 @@ class _SubSubCategoryScreenState extends State<SubSubCategoryScreen> {
                             controller.categoryModel.value!.children![index];
                         return InkWell(
                             onTap: () => Get.toNamed(RouteName.categoryProducts,
-                                arguments: {"category": cateogory}),
+                                    arguments: {
+                                      "category": cateogory,
+                                      "parentCategoryName": rootCategoryName,
+                                    }),
                             child: Container(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 10),
@@ -168,13 +220,37 @@ class _SubSubCategoryScreenState extends State<SubSubCategoryScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: CustomImage(
-                                      image: cateogory.image ?? "",
-                                      imgHeight: 80,
-                                      imgWidth: 80,
-                                      boxFit: BoxFit.fill,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      gradient: LinearGradient(
+                                        colors: _subGlowGradients[index % _subGlowGradients.length],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: _subGlowGradients[index % _subGlowGradients.length][0].withValues(alpha: 0.28),
+                                          blurRadius: 7,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.all(1.8),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(13.2),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(13.2),
+                                        child: CustomImage(
+                                          image: cateogory.image ?? "",
+                                          imgHeight: 78,
+                                          imgWidth: 78,
+                                          boxFit: BoxFit.contain,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(

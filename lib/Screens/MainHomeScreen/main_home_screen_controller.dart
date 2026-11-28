@@ -6,11 +6,9 @@ import 'package:carts_app/Models/slider_model.dart';
 import 'package:carts_app/Repositories/main_home_repository.dart';
 import 'package:carts_app/Screens/BottomExplore/explore_products.dart';
 import 'package:carts_app/Screens/BottomHome/bottom_home.dart';
-import 'package:carts_app/Screens/BottomOrder/Components/orders_appbar.dart';
-import 'package:carts_app/Screens/BottomOrder/order_screen.dart';
+import 'package:carts_app/Screens/BottomHome/deals_tab_screen.dart';
 import 'package:carts_app/Screens/BottomProfile/bottom_profile.dart';
-import 'package:carts_app/Screens/OrderList/Components/orderlist_list.dart';
-import 'package:carts_app/Screens/OrderList/orderist_screen.dart';
+import 'package:carts_app/Screens/Wallet/wallet_screen.dart';
 import 'package:carts_app/Utils/common_functions.dart';
 
 import 'Component/navigation_bar_controller.dart';
@@ -27,6 +25,9 @@ class HomeScreenController extends GetxController {
   final RxList<ProductModel> bestSellerProductList = <ProductModel>[].obs;
   final RxList<ProductModel> allProductList = <ProductModel>[].obs;
   final RxList<CategoryModel> topSellingBrandsList = <CategoryModel>[].obs;
+  RxBool isMoreProductsLoading = false.obs;
+  RxBool hasMoreProducts = true.obs;
+  int productOffset = 0;
 
   void isLoadingFun(bool val) {
     isLoading.value = val;
@@ -54,10 +55,8 @@ class HomeScreenController extends GetxController {
       const ExploreScreen(
         fromBottomSheet: true,
       ),
-      // const MyOrderCustomAppBar(
-      //   fromBottomSheet: true,
-      // ),
-      const OrderListScreen(),
+      const DealsTabScreen(),
+      const WalletScreen(),
       const BottomProfileScreen(
         fromBottomSheet: true,
       ),
@@ -90,6 +89,9 @@ class HomeScreenController extends GetxController {
       bestSellerProductList.assignAll(data.bestSellerProduct ?? []);
       allProductList.assignAll(data.products ?? []);
       topSellingBrandsList.assignAll(data.topSellingBrands ?? []);
+      productOffset = allProductList.length;
+      hasMoreProducts.value = true;
+      isMoreProductsLoading.value = false;
     });
   }
 
@@ -105,9 +107,21 @@ class HomeScreenController extends GetxController {
       EasyLoading.dismiss();
       isNearLoadingFun(false);
     }, (data) {
+      if (data.slider != null && data.slider!.isNotEmpty) {
+        sliderList.assignAll(data.slider!);
+      }
+      if (data.categories != null && data.categories!.isNotEmpty) {
+        categoryList.assignAll(data.categories!);
+      }
+      if (data.topSellingBrands != null && data.topSellingBrands!.isNotEmpty) {
+        topSellingBrandsList.assignAll(data.topSellingBrands!);
+      }
       topRatedProductList.assignAll(data.topRatedProduct ?? []);
       bestSellerProductList.assignAll(data.bestSellerProduct ?? []);
       allProductList.assignAll(data.products ?? []);
+      productOffset = allProductList.length;
+      hasMoreProducts.value = true;
+      isMoreProductsLoading.value = false;
       isNearLoadingFun(false);
     });
   }
@@ -119,4 +133,45 @@ class HomeScreenController extends GetxController {
       CommonFunctions.showErrorSnackbar(error.message);
     }, (data) {});
   }
+
+  Future<void> loadMoreProducts() async {
+    if (isMoreProductsLoading.value || !hasMoreProducts.value) {
+      return;
+    }
+    isMoreProductsLoading.value = true;
+
+    var result = await mainHomeRepository.getAllProductListWithPagination(
+      productOffset,
+      "",
+      "",
+    );
+
+    result.fold(
+      (error) {
+        isMoreProductsLoading.value = false;
+      },
+      (data) {
+        final newProducts = data.data ?? [];
+        if (newProducts.isEmpty) {
+          hasMoreProducts.value = false;
+        } else {
+          final existingIds = allProductList.map((p) => p.id).toSet();
+          final uniqueNewProducts =
+              newProducts.where((p) => !existingIds.contains(p.id)).toList();
+
+          if (uniqueNewProducts.isEmpty && newProducts.isNotEmpty) {
+            hasMoreProducts.value = false;
+          } else {
+            allProductList.addAll(uniqueNewProducts);
+            productOffset += newProducts.length;
+            if (newProducts.length < 20) {
+              hasMoreProducts.value = false;
+            }
+          }
+        }
+        isMoreProductsLoading.value = false;
+      },
+    );
+  }
+
 }

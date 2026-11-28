@@ -22,10 +22,10 @@ class MainHomeRepository {
     String lat,
     String long,
   ) async {
-    log("${RemoteUrl.getHomeData}$lat&latitude=$long&limit=4");
+    log("${RemoteUrl.getHomeData}$lat&latitude=$long&limit=20");
     try {
       final response = await apiService.getGetApiResponse(
-        "${RemoteUrl.getHomeData}$lat&latitude=$long&limit=4",
+        "${RemoteUrl.getHomeData}$lat&latitude=$long&limit=20",
       );
 
       var homeModel = HomeModel.fromJson(response);

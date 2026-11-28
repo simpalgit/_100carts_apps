@@ -14,6 +14,7 @@ class SignUpController extends GetxController {
   final Rx<TextEditingController> ctlPassword = TextEditingController().obs;
   final Rx<TextEditingController> ctlConfPassword = TextEditingController().obs;
   final Rx<TextEditingController> ctlOtp = TextEditingController().obs;
+  final Rx<TextEditingController> ctlReferralCode = TextEditingController().obs;
 
   RxBool showHidePass = true.obs;
   RxBool showHideConfPass = true.obs;
@@ -26,14 +27,18 @@ class SignUpController extends GetxController {
       errorUserNameText = "".obs,
       errorPasswordText = "".obs,
       errorEmailText = "".obs,
-      errorOTPText = "".obs;
+      errorOTPText = "".obs,
+      errorReferralCodeText = "".obs;
 
   initData() {
     ctlUserName.value.clear();
     ctlMobile.value.clear();
+    mobileNo.value = '';
+    ctlOtp.value.clear();
     ctlEmail.value.clear();
     ctlPassword.value.clear();
     ctlConfPassword.value.clear();
+    ctlReferralCode.value.clear();
     showHidePass.value = true;
     showHideConfPass.value = true;
     isLoading.value = false;
@@ -43,7 +48,9 @@ class SignUpController extends GetxController {
     errorUserNameText.value = "";
     errorPasswordText.value = "";
     errorEmailText.value = "";
+        errorReferralCodeText.value = "";
     errorOTPText.value = "";
+    errorReferralCodeText.value = "";
   }
 
   @override
@@ -54,14 +61,18 @@ class SignUpController extends GetxController {
     ctlPassword.value.dispose();
     ctlConfPassword.value.dispose();
     ctlOtp.value.dispose();
+    ctlReferralCode.value.dispose();
     super.dispose();
   }
 
-  Future onChangedFun(String mobile, BuildContext context) async {
-    if (mobile.length == 10) {
-      mobileNo.value = mobile;
-      await getOtp(context);
-    } else {
+  void onChangedFun(String mobile, BuildContext context) {
+    if (mobileNo.value != mobile) {
+      showOtp.value = false;
+      ctlOtp.value.clear();
+      errorOTPText.value = '';
+    }
+    mobileNo.value = mobile;
+    if (mobile.length != 10) {
       errorMobileText.value = "";
       showOtp.value = false;
       ctlOtp.value.clear();
@@ -87,39 +98,34 @@ class SignUpController extends GetxController {
   Future<void> registerUser(
     BuildContext context,
   ) async {
+    if (!showOtp.value ||
+        otpLoading.value ||
+        !RegExp(r'^\d{4}$').hasMatch(ctlOtp.value.text)) {
+      CommonFunctions.showErrorSnackbar(
+          'Send OTP and enter the 4 digit code received by SMS.');
+      return;
+    }
     loadingFun(true);
     CommonFunctions.hideKeyboard(context);
-
-    // Agar confirm password field empty hai lekin validate ho gaya to bhi
-    // ya password aur confirm password match nahi ho rahe.
-    if (ctlPassword.value.text.isEmpty) {
-      CommonFunctions.showErrorSnackbar("Please enter password.");
-      loadingFun(false);
-      return;
-    }
-
-    if (ctlConfPassword.value.text.isNotEmpty && ctlPassword.value.text != ctlConfPassword.value.text) {
+    if (ctlPassword.value.text != ctlConfPassword.value.text) {
       CommonFunctions.showErrorSnackbar("Password does not match.");
       loadingFun(false);
-      return;
-    }
-
-    // Since you don't seem to have a Confirm Password TextField in UI as per the screenshot,
-    // (There is only one password field visible). 
-    // We should skip checking for `ctlConfPassword.value.text` if it's empty in this context,
-    // or you need to uncomment/add Confirm Password UI in sign_up.dart
-
-    var emailVal = ctlEmail.value.text.trim().isNotEmpty
-        ? ctlEmail.value.text.trim()
-        : "${ctlMobile.value.text.trim()}@100carts.com";
-    var jsonBody = json.encode({
-      "name": ctlUserName.value.text,
-      "email": emailVal,
-      "mobile": ctlMobile.value.text,
-      "password": ctlPassword.value.text,
-      "otp": ctlOtp.value.text
-    });
-    var result = await authRepository.registerUser(jsonBody);
+    } else {
+      var emailVal = ctlEmail.value.text.trim().isNotEmpty
+          ? ctlEmail.value.text.trim()
+          : "${ctlMobile.value.text.trim()}@100carts.com";
+      Map<String, dynamic> bodyMap = {
+        "name": ctlUserName.value.text.trim(),
+        "email": emailVal,
+        "mobile": ctlMobile.value.text.trim(),
+        "password": ctlPassword.value.text,
+        "otp": ctlOtp.value.text.trim()
+      };
+      if (ctlReferralCode.value.text.trim().isNotEmpty) {
+        bodyMap["referral_code"] = ctlReferralCode.value.text.trim().toUpperCase();
+      }
+      var jsonBody = json.encode(bodyMap);
+      var result = await authRepository.registerUser(jsonBody);
 
       result.fold((error) {
         CommonFunctions.showErrorSnackbar(error.message);
@@ -148,7 +154,10 @@ class SignUpController extends GetxController {
                 errorEmailText.value = v[0];
               }
               if (k == "otp") {
-                errorEmailText.value = v[0];
+                errorOTPText.value = v[0];
+              }
+              if (k == "referral_code") {
+                errorReferralCodeText.value = v[0];
               }
             });
           } else {
@@ -163,49 +172,68 @@ class SignUpController extends GetxController {
 
         loadingFun(false);
       });
-    // Removed the wrapping 'else' block from the old code logic
+    }
   }
 
-  Future<void> getOtp(BuildContext context) async {
+  Future<bool> getOtp(BuildContext context) async {
+    if (otpLoading.value) return false;
+    final requestedMobile = ctlMobile.value.text.trim();
+    if (!RegExp(r'^\d{10}$').hasMatch(requestedMobile)) {
+      errorMobileText.value = "Enter valid 10 digit mobile number";
+      return false;
+    }
     otpLoadingFun(true);
 
     var passedData = json.encode({
-      "mobile": ctlMobile.value.text,
+      "mobile": requestedMobile,
     });
-    final result = await authRepository.sendOtp(
-      passedData: passedData,
-    );
+    try {
+      final result = await authRepository.sendOtp(
+        passedData: passedData,
+      );
 
-    result.fold(
-      (error) {
-        CommonFunctions.showErrorSnackbar(error.message);
-        otpLoadingFun(false);
-      },
-      (data) {
-        errorMobileText.value = "";
+      return result.fold<bool>(
+        (error) {
+          CommonFunctions.showErrorSnackbar(error.message);
+          return false;
+        },
+        (data) {
+          errorMobileText.value = "";
+          if (ctlMobile.value.text.trim() != requestedMobile) return false;
 
-        if (data != null) {
-          var responseJson = json.decode(data.body);
+          if (data != null) {
+            var responseJson = json.decode(data.body);
 
-          if (data.statusCode == 400) {
-            if (responseJson['response'] == false) {
-              responseJson['errors'].forEach((k, v) {
-                if (k == "mobile") {
-                  errorMobileText.value = v[0];
-                }
-              });
+            if (data.statusCode == 400) {
+              if (responseJson['response'] == false) {
+                responseJson['errors'].forEach((k, v) {
+                  if (k == "mobile") {
+                    errorMobileText.value = v[0];
+                  }
+                });
+              }
+            } else if (data.statusCode == 200 &&
+                responseJson['response'] == true) {
+              showOtp.value = true;
+              ctlOtp.value.clear();
+              errorOTPText.value = '';
+              CommonFunctions.showSuccessSnackbar("Otp sent Successfully");
+              return true;
+            } else {
+              CommonFunctions.showErrorSnackbar(responseJson['msg'] ??
+                  'Unable to send OTP. Please try again.');
             }
-          } else if (data.statusCode == 200) {
-            showOtp.value = true;
-            if (responseJson['otp'] != null) {
-              ctlOtp.value.text = responseJson['otp'].toString();
-            }
-            CommonFunctions.showSuccessSnackbar("Otp sent Successfully");
           }
-        }
 
-        otpLoadingFun(false);
-      },
-    );
+          return false;
+        },
+      );
+    } catch (_) {
+      CommonFunctions.showErrorSnackbar(
+          'Unable to send OTP. Please try again.');
+      return false;
+    } finally {
+      otpLoadingFun(false);
+    }
   }
 }

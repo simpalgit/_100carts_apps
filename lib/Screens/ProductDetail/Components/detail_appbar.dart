@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:carts_app/Utils/images.dart';
+import 'package:carts_app/Utils/appcolors.dart';
 
 class DetailsAppBar extends StatelessWidget {
   final String title;
@@ -11,36 +10,94 @@ class DetailsAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-        padding: const EdgeInsets.only(
-          left: 8,
-          right: 12.0,
-          top: 6,
-        ),
-        child: Row(
-          children: [
-            InkWell(
-              onTap: () => Get.back(),
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      color: Colors.white,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              InkWell(
+                onTap: () => Get.back(),
+                borderRadius: BorderRadius.circular(22),
+                child: Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [primaryPurple, Color(0xFF6200EA)],
+                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: primaryPurple.withValues(alpha: 0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
                     color: Colors.white,
-                    shape: BoxShape.circle),
-                child: SvgPicture.asset(
-                  Images.backIcon,
-                  height: 13,
+                    size: 16,
+                  ),
                 ),
               ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.mukta(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: darkNavy,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    "Compare, Shop & Save",
+                    style: GoogleFonts.mukta(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: successGreen,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          // Right: 100CARTS Brand Badge
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: successGreen.withValues(alpha: 0.4)),
             ),
-            const SizedBox(
-              width: 10,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.verified, size: 14, color: successGreen),
+                const SizedBox(width: 4),
+                Text(
+                  "Best Prices",
+                  style: GoogleFonts.mukta(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1B5E20),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              title,
-              style:
-                  GoogleFonts.mukta(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-          ],
-        ));
+          ),
+        ],
+      ),
+    );
   }
 }

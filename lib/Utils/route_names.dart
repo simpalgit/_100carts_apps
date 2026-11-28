@@ -8,7 +8,6 @@ import 'package:carts_app/Partner/PartnerOrderDetail/partner_order_detail.dart';
 import 'package:carts_app/Screens/Auth/Login/sign_in.dart';
 import 'package:carts_app/Screens/Auth/Registration/sign_up.dart';
 import 'package:carts_app/Screens/BottomExplore/Component/explore_filter.dart';
-import 'package:carts_app/Screens/BottomExplore/explore_products.dart';
 import 'package:carts_app/Screens/BottomProfile/AddAddress/add_address.dart';
 import 'package:carts_app/Screens/BottomProfile/UserProfile/user_profile_screen.dart';
 import 'package:carts_app/Screens/Cart/CheckOutScreen/checkout.dart';
@@ -23,7 +22,6 @@ import 'package:carts_app/Screens/ProductDetail/Review/add_review.dart';
 import 'package:carts_app/Screens/ProductDetail/Review/reviews_screen.dart';
 import 'package:carts_app/Screens/ProductDetail/product_detail.dart';
 import 'package:carts_app/Screens/SearchProduct/search_product_field.dart';
-import 'package:carts_app/Screens/SplashScreen/permission_screen.dart';
 import 'package:carts_app/Widgets/order_place_successful.dart';
 import 'package:carts_app/Screens/SplashScreen/splash_screen.dart';
 import 'package:carts_app/Screens/WishList/wishlist_screen.dart';
@@ -31,11 +29,9 @@ import '../Partner/AuthPartner/SignInPartner/sign_in_partner.dart';
 import '../Screens/Auth/ForgotPassword/forgot_password.dart';
 import 'package:carts_app/Screens/Wallet/wallet_screen.dart';
 
-
 class RouteName {
   //! User Routes
   static const String splashScreen = "/splash_screen";
-  static const String permissionScreen = "/permission_screen";
   static const String orderPlaceSuccessful = '/order_place_successful';
   static const String mainHomeScreen = "/main_home_screen";
   static const String productDetail = "/product_detail_screen";
@@ -77,11 +73,6 @@ class AppRoute {
         GetPage(
             name: RouteName.splashScreen,
             page: () => const SplashScreen(),
-            transition: Transition.leftToRightWithFade,
-            transitionDuration: const Duration(milliseconds: 250)),
-        GetPage(
-            name: RouteName.permissionScreen,
-            page: () => const PermissionScreen(),
             transition: Transition.leftToRightWithFade,
             transitionDuration: const Duration(milliseconds: 250)),
         GetPage(

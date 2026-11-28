@@ -133,6 +133,7 @@ class RemoteUrl {
 
   static String getAttributeList = "$baseUrl/getAttributeList";
   static String searchProduct = "$baseUrl/auth/searchProduct";
+  static String imageSearch = "$baseUrl/image-search";
   static String filterProduct = "$baseUrl/auth/filterProduct";
   static String placeOrder = "$baseUrl/auth/placePartnerOrder";
   static String partnerOrderList = "$baseUrl/auth/getPartnerOrder?offset=";

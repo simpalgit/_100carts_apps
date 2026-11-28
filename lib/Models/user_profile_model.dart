@@ -7,6 +7,7 @@ class UserProfileModel {
   final dynamic profilePic;
   final dynamic emailVerifiedAt;
   final dynamic referBy;
+  final String? referralCode;
 
   UserProfileModel({
     this.id,
@@ -17,6 +18,7 @@ class UserProfileModel {
     this.profilePic,
     this.emailVerifiedAt,
     this.referBy,
+    this.referralCode,
   });
 
   factory UserProfileModel.fromJson(Map<String, dynamic> json) =>
@@ -29,6 +31,7 @@ class UserProfileModel {
         profilePic: json["profile_pic"],
         emailVerifiedAt: json["email_verified_at"],
         referBy: json["refer_by"],
+        referralCode: json["referral_code"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -40,5 +43,6 @@ class UserProfileModel {
         "profile_pic": profilePic,
         "email_verified_at": emailVerifiedAt,
         "refer_by": referBy,
+        "referral_code": referralCode,
       };
 }

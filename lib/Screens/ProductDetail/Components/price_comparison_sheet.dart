@@ -218,7 +218,10 @@ class PriceComparisonSheet extends StatelessWidget {
               }
 
               return Column(
-                children: controller.priceComparisons.map((comparison) {
+                children: controller.priceComparisons
+                    .where((comparison) =>
+                        comparison.storeName.trim().toLowerCase() != 'shopsy')
+                    .map((comparison) {
                   final bool hasLivePrice = comparison.price > 0;
                   return priceCard(
                     title: comparison.storeName,
@@ -324,10 +327,10 @@ class PriceComparisonSheet extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
         color: Colors.white,
       ),
@@ -340,11 +343,11 @@ class PriceComparisonSheet extends StatelessWidget {
                 children: [
                   // Store Logo
                   Container(
-                    width: 60,
-                    height: 60,
-                    padding: const EdgeInsets.all(6),
+                    width: 50,
+                    height: 50,
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                       color: Colors.white,
                       border: Border.all(color: Colors.grey.shade200),
                     ),
@@ -358,29 +361,29 @@ class PriceComparisonSheet extends StatelessWidget {
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.store,
-                            size: 28,
+                            size: 25,
                             color: Colors.grey.shade600,
                           );
                         },
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
                         style: GoogleFonts.mukta(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       if (cashbackAvailable)
                         Container(
-                          margin: const EdgeInsets.only(top: 4),
+                          margin: const EdgeInsets.only(top: 2),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.green.shade50,
                             borderRadius: BorderRadius.circular(4),
@@ -390,13 +393,13 @@ class PriceComparisonSheet extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.verified,
-                                  size: 14, color: Colors.green.shade700),
-                              const SizedBox(width: 4),
+                                  size: 12, color: Colors.green.shade700),
+                              const SizedBox(width: 3),
                               Text(
                                 "Cashback Available",
                                 style: TextStyle(
                                   color: Colors.green.shade700,
-                                  fontSize: 11,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -413,7 +416,7 @@ class PriceComparisonSheet extends StatelessWidget {
                   if (originalPrice != null && discountPercentage != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.red.shade50,
                         borderRadius: BorderRadius.circular(4),
@@ -422,16 +425,16 @@ class PriceComparisonSheet extends StatelessWidget {
                         "${discountPercentage.toStringAsFixed(0)}% OFF",
                         style: TextStyle(
                           color: Colors.red.shade700,
-                          fontSize: 11,
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     price,
                     style: GoogleFonts.mukta(
-                      fontSize: 22,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -440,7 +443,7 @@ class PriceComparisonSheet extends StatelessWidget {
                       originalPrice,
                       style: TextStyle(
                         color: Colors.grey.shade500,
-                        fontSize: 14,
+                        fontSize: 12,
                         decoration: TextDecoration.lineThrough,
                       ),
                     ),
@@ -455,7 +458,7 @@ class PriceComparisonSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -463,17 +466,17 @@ class PriceComparisonSheet extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: buttonColor,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
                 onPressed: onTap,
                 child: Text(
                   buttonText,
                   style: GoogleFonts.mukta(
                     color: whiteColor,
-                    fontSize: 15,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

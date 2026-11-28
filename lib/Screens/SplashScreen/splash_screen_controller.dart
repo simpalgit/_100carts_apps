@@ -1,17 +1,11 @@
-import 'dart:io';
-
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:get/get.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:carts_app/Screens/Cart/cart_controller.dart';
 import 'package:carts_app/Screens/MainHomeScreen/main_home_screen_controller.dart';
 import 'package:carts_app/Screens/WishList/wishlist_controller.dart';
 import 'package:carts_app/Utils/common_functions.dart';
 import 'package:carts_app/Utils/local_shared_preferences.dart';
-import 'package:carts_app/Utils/route_names.dart';
 
 import '../BottomExplore/explore_controller.dart';
-import 'permission_controller.dart';
 
 class SplashScreenController extends GetxController {
   RxBool loading = false.obs;
@@ -25,7 +19,6 @@ class SplashScreenController extends GetxController {
   getInitData() async {
     final HomeScreenController controller = Get.put(HomeScreenController());
     final WishListController wishList = Get.put(WishListController());
-    Get.put(PermissionController());
     Get.put(ExploreController());
 
     wishList.initData();
@@ -48,23 +41,6 @@ class SplashScreenController extends GetxController {
   }
 
   checkData() async {
-    final plugin = DeviceInfoPlugin();
-    PermissionStatus storageStatus;
-    if (Platform.isAndroid) {
-      final android = await plugin.androidInfo;
-      if (android.version.sdkInt < 33) {
-        storageStatus = await Permission.storage.status;
-      } else {
-        storageStatus = PermissionStatus.granted;
-      }
-    } else {
-      storageStatus = await Permission.storage.status;
-    }
-
-    PermissionStatus notificationStatus = await Permission.notification.status;
-
-    PermissionStatus cameraStatus = await Permission.camera.status;
-
     bool isPartnerLogin =
         await LocalPreferences().getPartnerLoginBool() ?? false;
 
@@ -72,7 +48,7 @@ class SplashScreenController extends GetxController {
       await getInitData();
     }
 
-    CommonFunctions().checkRouteAndRedirect();
+    await CommonFunctions().checkRouteAndRedirect();
     loading.value = true;
     progress.value = 0.1;
   }

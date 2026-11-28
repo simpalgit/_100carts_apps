@@ -102,6 +102,32 @@ class _BottomProfileScreenState extends State<BottomProfileScreen> {
                       const SizedBox(
                         height: 10,
                       ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ActionCardItem(
+                              title: "Help Centre",
+                              icon: Icons.phone_in_talk_rounded,
+                              onTap: () => CommonFunctions()
+                                  .makePhoneCall("9923023977"),
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Expanded(
+                            child: ActionCardItem(
+                              title: "Refer & Earn",
+                              icon: Icons.card_giftcard_rounded,
+                              onTap: () => CommonFunctions().checkIfLogin(
+                                  RouteName.walletScreen),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
                       settingsTitle("Account"),
                       const SizedBox(
                         height: 5,
@@ -170,6 +196,13 @@ class _BottomProfileScreenState extends State<BottomProfileScreen> {
                             SubTileProfile(
                               iconPassed: Icons.account_balance_wallet_outlined,
                               subTileString: "Wallet & Cashback",
+                              onTapped: () =>
+                                  CommonFunctions().checkIfLogin(RouteName.walletScreen),
+                            ),
+                            const Divider(height: 1, indent: 15, endIndent: 15),
+                            SubTileProfile(
+                              iconPassed: Icons.card_giftcard,
+                              subTileString: "Refer & Earn",
                               onTapped: () =>
                                   CommonFunctions().checkIfLogin(RouteName.walletScreen),
                             ),
@@ -406,22 +439,74 @@ class IconTextScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTapped,
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        padding: const EdgeInsets.symmetric(vertical: 14.0),
         child: Column(
           children: [
-            Icon(passedIcon),
+            Icon(
+              passedIcon,
+              color: const Color(0xFF2874F0),
+              size: 26,
+            ),
             const SizedBox(
-              height: 5,
+              height: 6,
             ),
             Text(
               iconText,
               style: GoogleFonts.mukta(
-                  color: darkBlueColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12),
+                  color: blackColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13),
             )
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class ActionCardItem extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const ActionCardItem({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return settingsCommonCard(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 8.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: const Color(0xFF2874F0),
+                size: 28,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.mukta(
+                  color: blackColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -15,9 +15,10 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   final contrller = Get.put(SplashScreenController());
-  final permission = Get.put(PermissionController());
+
   @override
   void initState() {
+    Get.put(PermissionController());
     contrller.initData();
     Future.delayed(const Duration(seconds: 3), () {
       contrller.checkData();

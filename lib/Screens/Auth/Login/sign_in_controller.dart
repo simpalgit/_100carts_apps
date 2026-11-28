@@ -30,6 +30,9 @@ class LoginController extends GetxController {
     ctlPassword.value.clear();
     btnEnable = false.obs;
     showHidePass = true.obs;
+    errorMobileText.value = "";
+    errorPasswordText.value = "";
+    isLoggingIn.value = false;
   }
 
   void checkNumberLength(int length) {
@@ -45,76 +48,128 @@ class LoginController extends GetxController {
   }
 
   Future<void> login(BuildContext context, String from) async {
+    if (isLoggingIn.value) return;
     isLogging(true);
     CommonFunctions.hideKeyboard(context);
-    var passedData = json.encode({
-      "mobile": ctlMobile.value.text,
-      "password": ctlPassword.value.text,
-    });
-    var result = await authRepository.loginUser(
-      ctlMobile.value.text,
-      ctlPassword.value.text,
-    );
 
-    result.fold((error) {
-      isLogging(false);
-      CommonFunctions.showErrorSnackbar(error.message);
-    }, (data) async {
-      errorMobileText.value = "";
-      errorPasswordText.value = "";
+    try {
+      final mobile = ctlMobile.value.text.trim();
+      final password = ctlPassword.value.text.trim();
 
-      if (data != null) {
-        var responseJson = json.decode(data.body);
+      if (mobile.isEmpty || mobile.length != 10) {
+        CommonFunctions.showErrorSnackbar(
+            "Please enter a valid 10-digit mobile number");
+        isLogging(false);
+        return;
+      }
+      if (password.isEmpty) {
+        CommonFunctions.showErrorSnackbar("Please enter your password");
+        isLogging(false);
+        return;
+      }
 
-        if (data.statusCode == 400) {
-          if (responseJson['success'] == false) {
-            CommonFunctions.showErrorSnackbar(responseJson['message']);
-            isLogging(false);
-          } else {
-            responseJson['errors'].forEach((k, v) {
-              if (k == "mobile") {
-                errorMobileText.value = v[0];
+      var passedData = json.encode({
+        "mobile": mobile,
+        "password": password,
+      });
+
+      var result = await authRepository.loginUser(passedData);
+
+      await result.fold((error) async {
+        isLogging(false);
+        CommonFunctions.showErrorSnackbar(error.message);
+      }, (data) async {
+        try {
+          errorMobileText.value = "";
+          errorPasswordText.value = "";
+
+          if (data != null) {
+            var responseJson = json.decode(data.body);
+
+            if (data.statusCode == 400) {
+              String errorMsg = responseJson['msg'] ??
+                  responseJson['message'] ??
+                  'Validation Error';
+              if (responseJson['errors'] != null &&
+                  responseJson['errors'] is Map) {
+                (responseJson['errors'] as Map).forEach((k, v) {
+                  if (k == "mobile" && v is List && v.isNotEmpty) {
+                    errorMobileText.value = v[0].toString();
+                    errorMsg = v[0].toString();
+                  }
+                  if (k == "password" && v is List && v.isNotEmpty) {
+                    errorPasswordText.value = v[0].toString();
+                    errorMsg = v[0].toString();
+                  }
+                });
               }
-              if (k == "password") {
-                errorPasswordText.value = v[0];
-              }
-            });
-            isLogging(false);
-          }
-        } else if (data.statusCode == 200) {
-          if (responseJson['response'] == "true") {
-            int passed = 0;
-            log('Token : ${responseJson['access_token']}');
-            LocalPreferences().setLoginBool(true);
-            LocalPreferences().setAuthToken(responseJson['access_token']);
-            CommonFunctions.showSuccessSnackbar("Login Successful.");
-            final homeController = BottomNavigiationController();
-            HomeScreenController mainHomeController = Get.find();
+              CommonFunctions.showErrorSnackbar(errorMsg);
+              isLogging(false);
+            } else if (data.statusCode == 200) {
+              if (responseJson['response'] == "true" ||
+                  responseJson['response'] == true) {
+                int passed = 0;
+                log('Token : ${responseJson['access_token']}');
+                await LocalPreferences().setLoginBool(true);
+                await LocalPreferences()
+                    .setAuthToken(responseJson['access_token']);
+                CommonFunctions.showSuccessSnackbar("Login Successful.");
+                final homeController = BottomNavigiationController();
+                HomeScreenController mainHomeController = Get.find();
 
-            if (from == "BottomProfile") {
-              passed = 3;
-            } else if (from == "BottomOrder") {
-              passed = 2;
+                if (from == "BottomProfile") {
+                  passed = 4;
+                } else if (from == "WalletScreen") {
+                  passed = 3;
+                } else {
+                  passed = 0;
+                }
+                homeController.navListener.sink.add(passed);
+                mainHomeController.getProfile();
+                final HomeScreenController mainHomecontroller = Get.find();
+                final ExploreController exploreController = Get.find();
+
+                await mainHomecontroller.getHomeData("72.8397", "19.3919");
+                exploreController.getParentCategory();
+                mainHomeController.onChangeIndex(passed);
+                Get.offAllNamed(RouteName.mainHomeScreen,
+                    arguments: {"initPage": passed});
+                if (from == RouteName.walletScreen || from.startsWith('/')) {
+                  Get.toNamed(from);
+                } else if (from == "Cart") {
+                  Get.toNamed(RouteName.cartScreen);
+                } else if (from == "WishList") {
+                  Get.toNamed(RouteName.wishListScreen);
+                } else if (from == "OrderList") {
+                  Get.toNamed(RouteName.orderListScreen);
+                }
+              } else {
+                CommonFunctions.showErrorSnackbar(
+                    responseJson['msg'] ?? "Invalid Password");
+              }
+              isLogging(false);
             } else {
-              passed = 0;
+              CommonFunctions.showErrorSnackbar(
+                  responseJson['msg'] ?? "Login failed (${data.statusCode})");
+              isLogging(false);
             }
-            homeController.navListener.sink.add(passed);
-            mainHomeController.getProfile();
-            final HomeScreenController mainHomecontroller = Get.find();
-            final ExploreController exploreController = Get.find();
-
-            await mainHomecontroller.getHomeData("72.8397", "19.3919");
-            exploreController.getParentCategory();
-            mainHomeController.onChangeIndex(passed);
-            Get.offAllNamed(RouteName.mainHomeScreen,
-                arguments: {"initPage": passed});
           } else {
-            CommonFunctions.showErrorSnackbar(responseJson['msg']);
+            CommonFunctions.showErrorSnackbar(
+                "Unable to login. Please try again.");
+            isLogging(false);
           }
+        } catch (e) {
+          debugPrint("Error parsing login response: $e");
+          CommonFunctions.showErrorSnackbar("Error processing login response");
           isLogging(false);
         }
-      }
-    });
+      });
+    } catch (e) {
+      debugPrint("Login exception: $e");
+      CommonFunctions.showErrorSnackbar(
+          "An unexpected error occurred during login");
+      isLogging(false);
+    }
   }
 
   @override

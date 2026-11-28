@@ -272,7 +272,10 @@ class _SingleProductDetailPageState extends State<SingleProductDetailPage> {
                   }
 
                   return Column(
-                    children: controller.priceComparisons.map((comparison) {
+                    children: controller.priceComparisons
+                        .where((comparison) =>
+                            comparison.storeName.trim().toLowerCase() != 'shopsy')
+                        .map((comparison) {
                       final bool hasLivePrice = comparison.price > 0;
                       return priceCard(
                         title: comparison.storeName,

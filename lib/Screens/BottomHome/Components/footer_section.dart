@@ -7,9 +7,16 @@ import 'package:carts_app/Utils/images.dart';
 class BottomFooter extends StatelessWidget {
   const BottomFooter({super.key});
 
+  static const String contactPhone = "9923023977";
+  static const String instagramUrl =
+      "https://www.instagram.com/100carts2026?utm_source=qr&vrfl=eXZzbzZudm84ODF0";
+  static const String youtubeUrl =
+      "https://youtube.com/@100carts-g6y?si=Llxl0ItdL2ooAQuv";
+  static const String whatsappUrl =
+      "https://whatsapp.com/channel/0029VbCWDI5LNSZxnwFwzt17";
+
   @override
   Widget build(BuildContext context) {
-    var size = MediaQuery.of(context).size;
     return Column(
       children: [
         Row(
@@ -17,25 +24,25 @@ class BottomFooter extends StatelessWidget {
             Expanded(
                 child: IconImage(
               imageString: Images.contact,
-              onTap: () {},
+              onTap: () => CommonFunctions().makePhoneCall(contactPhone),
               title: "Contact Us",
             )),
             Expanded(
                 child: IconImage(
               imageString: Images.instagram,
-              onTap: () => CommonFunctions().launchURL(""),
+              onTap: () => CommonFunctions().launchURL(instagramUrl),
               title: "Instagram",
             )),
             Expanded(
                 child: IconImage(
               imageString: Images.youtube,
-              onTap: () => CommonFunctions().launchURL(""),
+              onTap: () => CommonFunctions().launchURL(youtubeUrl),
               title: "Youtube",
             )),
             Expanded(
                 child: IconImage(
               imageString: Images.whatsapp,
-              onTap: () {},
+              onTap: () => CommonFunctions().launchURL(whatsappUrl),
               title: "Whatsapp",
             ))
           ],

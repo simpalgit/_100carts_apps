@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carts_app/Screens/MainHomeScreen/main_home_screen_controller.dart';
 import 'package:carts_app/Utils/appcolors.dart';
 import 'package:carts_app/Utils/route_names.dart';
 
 class PinnedAppBar extends SliverPersistentHeaderDelegate {
   @override
-  double get minExtent => 60;
+  double get minExtent => 64;
 
   @override
-  double get maxExtent => 60;
+  double get maxExtent => 64;
 
   @override
   Widget build(
@@ -19,8 +18,8 @@ class PinnedAppBar extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Container(
-      height: 60,
-      padding: const EdgeInsets.only(top: 8, left: 8, right: 8, bottom: 8),
+      height: 64,
+      padding: const EdgeInsets.only(top: 7, left: 12, right: 12, bottom: 7),
       color: homeBackColor,
       child: InkWell(
         onTap: () {
@@ -28,84 +27,62 @@ class PinnedAppBar extends SliverPersistentHeaderDelegate {
           Get.toNamed(RouteName.searchProductField)!
               .then((value) => controller.getNearbyHomeData());
         },
-        child: Card(
-          margin: EdgeInsets.zero,
-          elevation: 2,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-          child: Container(
-            decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300, width: 0.5),
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(25)),
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            child: Row(
-              children: [
-                const Icon(Icons.search, color: Colors.grey, size: 20),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Search by Keyword or Product ID',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                ),
-                InkWell(
-                  onTap: () {
-                    // TODO: Implement voice search functionality
-                    _showVoiceSearchDialog(context);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: primaryColor.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.mic,
-                      color: primaryColor,
-                      size: 18,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.camera_alt_outlined,
-                    color: Colors.grey, size: 20),
-              ],
+        child: Container(
+          decoration: BoxDecoration(
+            color: whiteColor,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: primaryPurple.withValues(alpha: 0.55),
+              width: 1.5,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showVoiceSearchDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Voice Search'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.mic, size: 64, color: primaryColor),
-              SizedBox(height: 16),
-              Text('Listening...'),
-              SizedBox(height: 16),
-              Text(
-                'Speak the product name you want to search',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+            boxShadow: [
+              BoxShadow(
+                color: primaryColor.withValues(alpha: 0.16),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+              BoxShadow(
+                color: primaryPurple.withValues(alpha: 0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel'),
-            ),
-          ],
-        );
-      },
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+          child: Row(
+            children: [
+              const Icon(Icons.search, color: primaryColor, size: 24),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Search by Keyword or Product ID',
+                  style: TextStyle(
+                    color: Color(0xFF7A869A),
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 40,
+                height: 40,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () {
+                    Get.toNamed(RouteName.searchProductField,
+                        arguments: {"openCamera": true});
+                  },
+                  child: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: primaryColor,
+                    size: 24,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

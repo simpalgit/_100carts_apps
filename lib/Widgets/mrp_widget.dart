@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carts_app/Utils/appcolors.dart';
 
 class MrpWidget extends StatelessWidget {
   final int offerCost, cost;
@@ -16,16 +17,24 @@ class MrpWidget extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          "\u{20B9}$offerCost",
-          style: GoogleFonts.mukta(
-              fontWeight: FontWeight.bold,
-              fontSize: offerSize,
-              color: Colors.black),
+        // Purple pill with current price
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [primaryPurple, Color(0xFF5C00C2)],
+            ),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            "\u{20B9}$offerCost",
+            style: GoogleFonts.mukta(
+                fontWeight: FontWeight.bold,
+                fontSize: offerSize,
+                color: whiteColor),
+          ),
         ),
-        const SizedBox(
-          width: 5,
-        ),
+        const SizedBox(width: 6),
         Text(
           "\u{20B9}$cost",
           style: GoogleFonts.mukta(

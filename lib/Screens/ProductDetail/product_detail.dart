@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:carts_app/Models/home_model.dart';
 import 'package:carts_app/Screens/ProductDetail/product_detail_controller.dart';
-
-import 'package:carts_app/Utils/appcolors.dart';
 import 'package:carts_app/Widgets/page_loader.dart';
 
 import 'Components/detail_appbar.dart';
@@ -46,7 +44,7 @@ class _ProductDetailState extends State<ProductDetail> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: whiteColor,
+      backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
           child: Obx(
         () => productController.isLoading.value

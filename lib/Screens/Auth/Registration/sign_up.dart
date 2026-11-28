@@ -37,6 +37,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
   int _timerSeconds = 30;
 
   void _startTimer() {
+    if (!mounted) return;
+    _timer?.cancel();
+    setState(() {
+      _timerSeconds = 30;
+      _buttonEnabled = false;
+    });
     _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       setState(() {
         if (_timerSeconds > 0) {
@@ -149,13 +155,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           hintText: 'Mobile',
                           inputType: TextInputType.phone,
                           onChange: (value) {
-                            controller
-                                .onChangedFun(value, context)
-                                .then((value) {
-                              if (controller.showOtp.value) {
-                                _startTimer();
-                              }
-                            });
+                            controller.onChangedFun(value, context);
                           },
                           validate: (val) {
                             if (val!.isEmpty) {
@@ -172,6 +172,44 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   error: controller.errorMobileText.value,
                                   errorColor: primaryColor,
                                 ),
+                        ),
+                        Obx(
+                          () => (!controller.showOtp.value &&
+                                  controller.mobileNo.value.length == 10)
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 10.0),
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        backgroundColor: primaryColor,
+                                      ),
+                                      onPressed: controller.otpLoading.value
+                                          ? null
+                                          : () {
+                                              controller
+                                                  .getOtp(context)
+                                                  .then((sent) {
+                                                if (sent) {
+                                                  _startTimer();
+                                                }
+                                              });
+                                            },
+                                      child: Text(
+                                        "Send OTP",
+                                        style: GoogleFonts.mukta(
+                                          color: whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Container(),
                         ),
                         Obx(
                           () => controller.otpLoading.value
@@ -244,22 +282,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                             height: 10,
                                           ),
                                           TextButton(
-                                              onPressed: _buttonEnabled
+                                              onPressed: _buttonEnabled &&
+                                                      !controller
+                                                          .otpLoading.value
                                                   ? () {
                                                       controller
                                                           .getOtp(context)
-                                                          .then((value) {
-                                                        Future.delayed(
-                                                            const Duration(
-                                                                seconds: 1),
-                                                            () {
-                                                          setState(() {
-                                                            _timerSeconds = 30;
-                                                            _buttonEnabled =
-                                                                false;
-                                                          });
-                                                          _startTimer();
-                                                        });
+                                                          .then((sent) {
+                                                        if (sent) _startTimer();
                                                       });
                                                     }
                                                   : null,
@@ -316,6 +346,63 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ? Container()
                             : ErrorText(
                                 error: controller.errorPasswordText.value,
+                                errorColor: primaryColor,
+                              )),
+                        const SizedBox(
+                          height: 15,
+                        ),
+                        Obx(
+                          () => LoginTextField(
+                            pref: const Icon(
+                              CupertinoIcons.lock,
+                              color: blackColor,
+                            ),
+                            obsText: controller.showHideConfPass.value,
+                            suf: InkWell(
+                                onTap: () {
+                                  controller.changeShowhideConfPass();
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 10.0),
+                                  child: Icon(
+                                    controller.showHideConfPass.value
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    color: whiteColor,
+                                  ),
+                                )),
+                            controllerValue: controller.ctlConfPassword.value,
+                            hintText: 'Confirm Password',
+                            inputType: TextInputType.visiblePassword,
+                            validate: (val) {
+                              if (val!.isEmpty) {
+                                return "Cant be Empty.";
+                              } else {
+                                return null;
+                              }
+                            },
+                          ),
+                        ),
+
+                        const SizedBox(
+                          height: 15,
+                        ),
+                        LoginTextField(
+                          pref: const Icon(
+                            Icons.card_giftcard,
+                            color: blackColor,
+                          ),
+                          controllerValue: controller.ctlReferralCode.value,
+                          hintText: 'Referral Code (Optional)',
+                          inputType: TextInputType.text,
+                          validate: (val) {
+                            return null;
+                          },
+                        ),
+                        Obx(() => controller.errorReferralCodeText.value.isEmpty
+                            ? Container()
+                            : ErrorText(
+                                error: controller.errorReferralCodeText.value,
                                 errorColor: primaryColor,
                               )),
                         const SizedBox(
@@ -397,34 +484,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget darkRoundedPinPut(SignUpController provider) {
     return Pinput(
       validator: (value) {
-        if (value!.isEmpty) {
-          return 'Enter OTP.';
+        if (!RegExp(r'^\d{4}$').hasMatch(value ?? '')) {
+          return 'Enter the 4 digit OTP.';
         } else {
           return null;
         }
       },
-
       errorTextStyle:
           GoogleFonts.mukta(color: whiteColor, fontWeight: FontWeight.bold),
       controller: provider.ctlOtp.value,
-
-      // androidSmsAutofillMethod: AndroidSmsAutofillMethod.smsUserConsentApi,
-      // listenForMultipleSmsOnAndroid: true,
+      autofillHints: const [],
       defaultPinTheme: defaultPinTheme,
       separatorBuilder: (index) => const SizedBox(width: 20),
-
-      onTap: () => FocusScope.of(context).unfocus(),
-      // onClipboardFound: (value) {
-      //   debugPrint('onClipboardFound: $value');
-      //   pinController.setText(value);
-      // },
       hapticFeedbackType: HapticFeedbackType.lightImpact,
-      onCompleted: (pin) {
-        debugPrint('onCompleted: $pin');
-      },
-      onChanged: (value) {
-        debugPrint('onChanged: $value');
-      },
       cursor: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -436,7 +508,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         ],
       ),
-
       focusedPinTheme: defaultPinTheme.copyWith(
         decoration: defaultPinTheme.decoration!.copyWith(
           color: Colors.white,

@@ -54,45 +54,68 @@ class ForgotPasswordController extends GetxController {
   Future<void> getOtp(
     BuildContext context,
   ) async {
+    final mobile = textMobileController.value.text.trim();
+    if (mobile.length != 10) {
+      return;
+    }
+    if (otpLoading.value) return;
+
     otpLoadingFun(true);
-    final result = await authRepository.sendOTP(
-      textMobileController.value.text,
-    );
+    try {
+      final result = await authRepository.sendOTP(mobile);
 
-    result.fold(
-      (error) {
-        CommonFunctions.showErrorSnackbar(error.message);
-        otpLoadingFun(false);
-      },
-      (data) {
-        var responseJson = json.decode(data.body);
+      result.fold(
+        (error) {
+          CommonFunctions.showErrorSnackbar(error.message);
+          otpLoadingFun(false);
+        },
+        (data) {
+          try {
+            var responseJson = json.decode(data.body);
 
-        if (responseJson['response'] == true) {
-          errorMobileText.value = "";
-          CommonFunctions.showSuccessSnackbar(responseJson['msg']);
-          showOTPField.value = true;
-        } else {
-          responseJson["errors"].forEach((k, v) {
-            if (k == "mobile") {
-              errorMobileText.value = v[0];
+            if (responseJson['response'] == true ||
+                responseJson['response'] == 'true') {
+              errorMobileText.value = "";
+              CommonFunctions.showSuccessSnackbar(
+                  responseJson['msg'] ?? "OTP sent successfully");
+              showOTPField.value = true;
+            } else {
+              String errorMsg = responseJson['msg'] ?? "Unable to send OTP";
+              if (responseJson["errors"] != null &&
+                  responseJson["errors"] is Map) {
+                (responseJson["errors"] as Map).forEach((k, v) {
+                  if (k == "mobile" && v is List && v.isNotEmpty) {
+                    errorMobileText.value = v[0].toString();
+                    errorMsg = v[0].toString();
+                  }
+                });
+              }
+              showOTPField.value = false;
+              CommonFunctions.showErrorSnackbar(errorMsg);
             }
-          });
-          showOTPField.value = false;
-          CommonFunctions.showSuccessSnackbar(errorMobileText.value);
-        }
-
-        otpLoadingFun(false);
-      },
-    );
+          } catch (e) {
+            CommonFunctions.showErrorSnackbar("Error processing response");
+          } finally {
+            otpLoadingFun(false);
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("getOtp error: $e");
+      CommonFunctions.showErrorSnackbar("Unable to send OTP. Please try again.");
+      otpLoadingFun(false);
+    }
   }
 
   Future<void> forgotPassword(BuildContext context) async {
     loadingFun(true);
     CommonFunctions.hideKeyboard(context);
-    if (ctlPassword.value.text != ctlConfPassword.value.text) {
-      CommonFunctions.showErrorSnackbar("Password does not match.");
-      loadingFun(false);
-    } else {
+    try {
+      if (ctlPassword.value.text != ctlConfPassword.value.text) {
+        CommonFunctions.showErrorSnackbar("Password does not match.");
+        loadingFun(false);
+        return;
+      }
       var jsonBody = json.encode({
         "mobile": textMobileController.value.text.trim(),
         "otp": textOTPController.value.text.trim(),
@@ -104,23 +127,34 @@ class ForgotPasswordController extends GetxController {
 
       result.fold((error) {
         CommonFunctions.showErrorSnackbar(error.message);
-
         loadingFun(false);
       }, (data) {
         if (data != null) {
-          var responseJson = json.decode(data.body);
+          try {
+            var responseJson = json.decode(data.body);
 
-          if (responseJson['response'] == true) {
-            Get.back();
-            CommonFunctions.showSuccessSnackbar(
-                "Changed Password successfully.");
-          } else {
-            CommonFunctions.showErrorSnackbar(responseJson["msg"]);
+            if (responseJson['response'] == true ||
+                responseJson['response'] == 'true') {
+              Get.back();
+              CommonFunctions.showSuccessSnackbar(
+                  "Changed Password successfully.");
+            } else {
+              CommonFunctions.showErrorSnackbar(
+                  responseJson["msg"] ?? "Unable to change password");
+            }
+          } catch (e) {
+            CommonFunctions.showErrorSnackbar("Error processing response");
           }
+        } else {
+          CommonFunctions.showErrorSnackbar("Unable to change password");
         }
 
         loadingFun(false);
       });
+    } catch (e) {
+      debugPrint("forgotPassword error: $e");
+      CommonFunctions.showErrorSnackbar("Something went wrong.");
+      loadingFun(false);
     }
   }
 

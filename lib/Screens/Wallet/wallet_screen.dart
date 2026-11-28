@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carts_app/Utils/appcolors.dart';
+import 'package:carts_app/Utils/common_functions.dart';
 import 'wallet_controller.dart';
 
 class WalletScreen extends StatelessWidget {
@@ -11,6 +13,9 @@ class WalletScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(WalletController());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchWalletData();
+    });
 
     return Scaffold(
       backgroundColor: backGroundColor,
@@ -112,6 +117,176 @@ class WalletScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                       
+                      // Refer & Earn Banner Card
+                      if (controller.referralCode.value.isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 24),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: primaryColor.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.card_giftcard,
+                                      color: primaryColor,
+                                      size: 24,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          controller.referralAmount.value > 0
+                                              ? "Refer & Earn ₹${controller.referralAmount.value.toStringAsFixed(0)}"
+                                              : "Refer & Earn",
+                                          style: GoogleFonts.mukta(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                            color: blackColor,
+                                          ),
+                                        ),
+                                        Text(
+                                          "Invite friends and earn bonus into your wallet!",
+                                          style: GoogleFonts.mukta(
+                                            fontSize: 12,
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: primaryColor.withOpacity(0.08),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            "Refer se download: ${controller.referralCount.value}",
+                                            style: GoogleFonts.mukta(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                              color: primaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "YOUR REFERRAL CODE",
+                                            style: GoogleFonts.mukta(
+                                              fontSize: 10,
+                                              letterSpacing: 1,
+                                              color: Colors.grey.shade500,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            controller.referralCode.value,
+                                            style: GoogleFonts.mukta(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                              letterSpacing: 2,
+                                              color: primaryColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Wrap(
+                                      spacing: 8,
+                                      children: [
+                                        ElevatedButton.icon(
+                                          onPressed: () {
+                                            Clipboard.setData(ClipboardData(text: controller.referralCode.value));
+                                            Get.snackbar(
+                                              'Copied!',
+                                              'Referral code ${controller.referralCode.value} copied to clipboard',
+                                              snackPosition: SnackPosition.BOTTOM,
+                                              backgroundColor: primaryColor,
+                                              colorText: Colors.white,
+                                              duration: const Duration(seconds: 2),
+                                            );
+                                          },
+                                          icon: const Icon(Icons.copy, size: 16, color: Colors.white),
+                                          label: Text(
+                                            "Copy",
+                                            style: GoogleFonts.mukta(fontWeight: FontWeight.bold, color: Colors.white),
+                                          ),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: primaryColor,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                          ),
+                                        ),
+                                        ElevatedButton.icon(
+                                          onPressed: () {
+                                            final code = controller.referralCode.value;
+                                            final shareText = "Hey! Use my referral code *$code* to get bonus rewards when signing up on 100Carts! https://play.google.com/store/apps/details?id=com.webvision.u100carts&hl=en_IN";
+                                            CommonFunctions().launchURL("https://api.whatsapp.com/send?text=${Uri.encodeComponent(shareText)}");
+                                          },
+                                          icon: const Icon(Icons.share, size: 16, color: Colors.white),
+                                          label: Text(
+                                            "Share",
+                                            style: GoogleFonts.mukta(fontWeight: FontWeight.bold, color: Colors.white),
+                                          ),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFF25D366),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
                       // History Header
                       Text(
                         "Cashback & Transaction History",
@@ -231,7 +406,6 @@ class WalletScreen extends StatelessWidget {
   Widget _buildTransactionItem(dynamic txn) {
     final double amount = double.tryParse(txn['cashback_amount'].toString()) ?? 0.0;
     final String status = (txn['status'] ?? 'pending').toString().toLowerCase();
-    final String marketplace = txn['marketplace'] ?? 'Affiliate Store';
     final String description = txn['description'] ?? 'Cashback Credited';
     final String rawDate = txn['created_at'] ?? '';
     

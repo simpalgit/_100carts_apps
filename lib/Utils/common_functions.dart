@@ -22,7 +22,6 @@ import 'package:carts_app/Screens/MainHomeScreen/main_home_screen_controller.dar
 import 'package:carts_app/Screens/WishList/wishlist_controller.dart';
 import 'package:carts_app/Utils/images.dart';
 import 'package:carts_app/Utils/local_shared_preferences.dart';
-import 'package:carts_app/Widgets/in_app_web_view_screen.dart';
 import 'package:carts_app/main.dart';
 
 import 'appcolors.dart';
@@ -104,22 +103,33 @@ class CommonFunctions {
         behavior: SnackBarBehavior.floating));
   }
 
-  launchURL(url) async {
-    if (url != null && url.toString().isNotEmpty) {
-      Get.to(() => InAppWebViewScreen(url: url.toString(), title: ""));
+  Future<void> launchURL(String url) async {
+    try {
+      final uri = Uri.parse(url.trim());
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        await launchUrl(uri);
+      }
+    } catch (e) {
+      debugPrint('Could not launch $url: $e');
+      showErrorSnackbar("Could not open link");
     }
   }
 
   Future<void> makePhoneCall(String phone) async {
-    String phoneNumber =
-        'tel:+91$phone'; // Replace with the desired phone number
-
-    // Check if the phone call can be launched
-    if (await canLaunchUrl(Uri.parse(phoneNumber))) {
-      // Launch the phone call
-      await launchUrl(Uri.parse(phoneNumber));
-    } else {
-      CommonFunctions.showErrorSnackbar("Something went wrong.");
+    try {
+      final cleanPhone = phone.replaceAll(RegExp(r'[^0-9+]'), '');
+      final phoneNumber = cleanPhone.startsWith('+')
+          ? 'tel:$cleanPhone'
+          : 'tel:+91$cleanPhone';
+      final uri = Uri.parse(phoneNumber);
+      final launched = await launchUrl(uri);
+      if (!launched) {
+        showErrorSnackbar("Could not open phone dialer");
+      }
+    } catch (e) {
+      debugPrint('Could not launch call: $e');
+      showErrorSnackbar("Could not initiate call");
     }
   }
 
@@ -311,6 +321,9 @@ class CommonFunctions {
             .then((value) => controller.getNearbyHomeData());
       } else if (from == "OrderList") {
         Get.toNamed(RouteName.orderListScreen)!
+            .then((value) => controller.getNearbyHomeData());
+      } else if (from.isNotEmpty) {
+        Get.toNamed(from)!
             .then((value) => controller.getNearbyHomeData());
       }
     } else {

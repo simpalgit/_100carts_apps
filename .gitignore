@@ -43,3 +43,16 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Sensitive keys & dumps
+*.hprof
+**/key.properties
+android/key.properties
+/android/build/
+* 2.*
+* 3.*
+**/ephemeral 2/
+
+* 2/
+* 2
+ios/Runner 20*
